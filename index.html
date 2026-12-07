@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaleAI KH Pro — AI ជំនួយការលក់ និងឆ្លើយតបភ្ញៀវ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Khmer & Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', '"Noto Sans Khmer"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            mint: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Toast Notifications -->
+  <div id="toastRoot" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top SaaS Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div onclick="switchView('workspace')" class="flex items-center gap-2.5 cursor-pointer select-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-emerald-600 text-white flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900">SaleAI KH <span class="text-indigo-600">Pro</span></span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              AI ជំនួយការលក់
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden md:block">ឆ្លើយតបភ្ញៀវរហ័ស & បិទការលក់ដោយស្វ័យប្រវត្តិ</p>
+        </div>
+      </div>
+
+      <!-- Center View Switcher -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+        <button id="tabBtn-workspace" onclick="switchView('workspace')" class="px-4 py-1.5 rounded-lg text-xs lg:text-sm font-semibold bg-white text-indigo-600 shadow-sm transition">
+          <i class="fa-solid fa-layer-group mr-1.5"></i>ផ្ទាំងការងារ AI (Workspace)
+        </button>
+        <button id="tabBtn-pricing" onclick="switchView('pricing')" class="px-4 py-1.5 rounded-lg text-xs lg:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+          <i class="fa-solid fa-crown mr-1.5 text-amber-500"></i>កញ្ចប់តម្លៃ (Pricing)
+        </button>
+        <button id="tabBtn-admin" onclick="switchView('admin')" class="hidden px-4 py-1.5 rounded-lg text-xs lg:text-sm font-medium text-emerald-700 hover:bg-emerald-50/70 transition">
+          <i class="fa-solid fa-shield-halved mr-1.5"></i>Admin Panel
+        </button>
+      </nav>
+
+      <!-- Right User Status, Credits & Account Menu -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Remaining Credits Pill -->
+        <div class="flex items-center gap-1.5 bg-indigo-50/90 border border-indigo-200/80 px-2.5 sm:px-3 py-1.5 rounded-xl">
+          <i class="fa-solid fa-coins text-amber-500 text-xs sm:text-sm"></i>
+          <span class="text-xs font-medium text-slate-600 hidden sm:inline">Credits:</span>
+          <span id="headerCreditsBadge" class="text-xs sm:text-sm font-bold text-indigo-700">20</span>
+        </div>
+
+        <!-- Upgrade CTA Button -->
+        <button onclick="switchView('pricing')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <i class="fa-solid fa-arrow-up-right-dots"></i>
+          <span>ដំឡើងកញ្ចប់</span>
+        </button>
+
+        <!-- Account Menu Trigger -->
+        <div class="relative">
+          <button id="accountMenuBtn" onclick="toggleAccountMenu()" class="flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 shadow-2xs transition">
+            <span id="userAvatarLetter" class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[11px] font-bold">ស</span>
+            <span id="headerUserName" class="hidden lg:inline max-w-[120px] truncate">សុខា</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </button>
+
+          <!-- Dropdown Account Menu -->
+          <div id="accountDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-40 animate-fade-up">
+            <div class="px-4 py-2.5 border-b border-slate-100">
+              <p id="dropdownUserName" class="text-xs font-bold text-slate-900 truncate">សុខា (ហាងសម្លៀកបំពាក់)</p>
+              <p id="dropdownUserEmail" class="text-[11px] text-slate-500 truncate">demo@shop.kh</p>
+              <div class="mt-1.5 flex items-center justify-between">
+                <span id="dropdownPlanBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Free Trial</span>
+                <span id="dropdownCreditsText" class="text-[11px] font-semibold text-indigo-600">20 Credits</span>
+              </div>
+            </div>
+
+            <div class="p-1.5 space-y-0.5 text-xs">
+              <button onclick="closeAccountMenu(); openAuthModal('login');" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-2">
+                <i class="fa-solid fa-right-to-bracket text-indigo-500 w-4"></i> ចូលគណនី / ប្តូរគណនី
+              </button>
+              <button onclick="closeAccountMenu(); openAuthModal('register');" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-2">
+                <i class="fa-solid fa-user-plus text-emerald-500 w-4"></i> ចុះឈ្មោះគណនីថ្មី (+20 Credits)
+              </button>
+              <button id="adminModeSwitchBtn" onclick="closeAccountMenu(); switchToAdminDemo();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-50 text-emerald-700 font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-emerald-600 w-4"></i> ចូលទៅ Admin Panel
+              </button>
+              <button onclick="closeAccountMenu(); switchView('pricing');" class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-50 text-amber-700 font-semibold flex items-center gap-2 sm:hidden">
+                <i class="fa-solid fa-crown text-amber-500 w-4"></i> ដំឡើងកញ្ចប់តម្លៃ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <div class="flex md:hidden items-center justify-around border-t border-slate-100 bg-slate-50/90 px-2 py-1.5 text-xs">
+      <button id="mTabBtn-workspace" onclick="switchView('workspace')" class="flex-1 py-1.5 rounded-lg font-bold text-indigo-600 bg-white shadow-2xs flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-layer-group"></i> ផ្ទាំង AI
+      </button>
+      <button id="mTabBtn-pricing" onclick="switchView('pricing')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-600 flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-crown text-amber-500"></i> កញ្ចប់តម្លៃ
+      </button>
+      <button id="mTabBtn-admin" onclick="switchView('admin')" class="hidden flex-1 py-1.5 rounded-lg font-semibold text-emerald-700 flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-shield-halved"></i> Admin
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== VIEW 1: WORKSPACE ==================== -->
+    <section id="view-workspace" class="animate-fade-up space-y-6">
+
+      <!-- Clean Hero / Status Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
+            <i class="fa-solid fa-sparkles"></i>
+            <span>ជំនួយការឆ្លើយតបភ្ញៀវ & បិទការលក់សម្រាប់អាជីវកម្មកម្ពុជា</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-bold text-slate-900">
+            បង្កើតចម្លើយឆ្លើយតបភ្ញៀវយ៉ាងឆ្លាតវៃក្នុងរយៈពេល ៣ វិនាទី
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            ជ្រើសរើសគំរូហាង រួចបញ្ចូលសំណួរភ្ញៀវ (Facebook, TikTok, Telegram) ដើម្បីទទួលបានចម្លើយត្រៀម Copy ផ្ញើភ្លាម។
+          </p>
+        </div>
+
+        <!-- Quick View & Template Actions -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="applyPresetTemplate('clothing')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-shirt"></i>
+            <span>គំរូហាងសម្លៀកបំពាក់</span>
+          </button>
+          <button onclick="applyPresetTemplate('fnb')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-mug-hot"></i>
+            <span>គំរូហាងអាហារ & ភេសជ្ជៈ</span>
+          </button>
+          <button onclick="switchView('pricing')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-crown text-amber-400"></i>
+            <span>មើលកញ្ចប់តម្លៃ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column SaaS Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT PANEL (5 Columns): Shop Knowledge, API Key, Tone & Customer Inquiry -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Shop Knowledge Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5">
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                  <i class="fa-solid fa-store"></i>
+                </span>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">ព័ត៌មានហាង និងផលិតផល</h2>
+              </div>
+              <button onclick="saveShopKnowledge()" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                <i class="fa-solid fa-check"></i> រក្សាទុក
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="shopNameInput" class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះហាង</label>
+                <input id="shopNameInput" type="text" placeholder="ឧទាហរណ៍៖ UrbanFit Cambodia"
+                  class="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50/60 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+              </div>
+
+              <div>
+                <label for="shopKnowledgeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  ផលិតផល / ម៉ឺនុយ តម្លៃ និងគោលការណ៍ដឹកជញ្ជូន
+                </label>
+                <textarea id="shopKnowledgeInput" rows="6" placeholder="បញ្ចូលព័ត៌មានផលិតផល តម្លៃ ទំហំ/ពណ៌ ការដឹកជញ្ជូន និងលក្ខខណ្ឌប្តូរ/ធានា..."
+                  class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/60 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition leading-relaxed"></textarea>
+              </div>
+
+              <!-- Optional Gemini API Key Input -->
+              <div class="pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between mb-1">
+                  <label for="geminiApiKeyField" class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-key text-indigo-500 text-[11px]"></i>
+                    <span>Gemini API Key (ស្រេចចិត្ត)</span>
+                  </label>
+                  <span id="apiStatusPill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                    ម៉ាស៊ីន AI ក្នុងកម្មវិធី
+                  </span>
+                </div>
+                <input id="geminiApiKeyField" oninput="handleApiKeyInput()" type="password" placeholder="បិទភ្ជាប់ Gemini API Key (AIzaSy...) បើចង់ហៅ API ផ្ទាល់"
+                  class="w-full px-3 py-2 text-xs bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Inquiry & Tone Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5">
+            <div class="flex items-center gap-2 mb-3.5">
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">
+                <i class="fa-solid fa-comment-dollar"></i>
+              </span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">សំណួរភ្ញៀវ & សម្លេងឆ្លើយតប</h2>
+            </div>
+
+            <!-- Tone Selector -->
+            <div class="mb-3.5">
+              <span class="block text-xs font-semibold text-slate-700 mb-1.5">ជ្រើសរើសសម្លេងឆ្លើយតប</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="toneBtn-friendly" onclick="selectTone('friendly')"
+                  class="px-3 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-regular fa-face-smile"></i>
+                  <span>រួសរាយ ទន់ភ្លន់</span>
+                </button>
+                <button type="button" id="toneBtn-close" onclick="selectTone('close')"
+                  class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-fire text-orange-500"></i>
+                  <span>ជំរុញបិទការលក់ (Close Sale)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sample Inquiry Chips -->
+            <div class="mb-2.5">
+              <span class="block text-[11px] font-medium text-slate-500 mb-1.5">សំណួរគំរូរហ័ស (ចុចដើម្បីសាកល្បង)៖</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setInquiry('បង អាវ Oversize ហ្នឹងសាច់ក្រណាត់ក្តៅអត់? ខ្ញុំកម្ពស់ 168cm ទម្ងន់ 62kg ត្រូវ Size អី? មានពណ៌អីខ្លះ?')"
+                  class="text-[11px] font-medium bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-lg transition">
+                  👕 សួរ Size / ពណ៌
+                </button>
+                <button type="button" onclick="setInquiry('មានអីញ៉ាំថ្ងៃត្រង់អត់បង? ឈុត Combo តម្លៃប៉ុន្មាន ហើយដឹកមកទួលគោកប៉ុន្មាននាទីដល់?')"
+                  class="text-[11px] font-medium bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-lg transition">
+                  🛵 សួរតម្លៃ / ដឹកជញ្ជូន
+                </button>
+                <button type="button" onclick="setInquiry('តម្លៃរាងថ្លៃពេកបង ចុះតម្លៃបានអត់? ឬចាំខ្ញុំគិតមើលសិន។')"
+                  class="text-[11px] font-medium bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-700 px-2.5 py-1 rounded-lg transition">
+                  💸 ថ្លៃពេក (Objection)
+                </button>
+              </div>
+            </div>
+
+            <!-- Customer Inquiry Textarea -->
+            <div class="mb-4">
+              <textarea id="customerInquiryInput" rows="3" placeholder="បិទភ្ជាប់ (Paste) សំណួរ ឬសាររបស់ភ្ញៀវនៅទីនេះ..."
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/60 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition leading-relaxed"></textarea>
+            </div>
+
+            <!-- Primary Generate Button -->
+            <button id="generateReplyBtn" onclick="handleGenerateReplies()"
+              class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span id="generateBtnLabel">បង្កើតចម្លើយឆ្លើយតប (-1 Credit)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL (7 Columns): Two Response Cards + Recent History -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Response Cards Container -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">ចម្លើយដែល AI រៀបចំជូន</h2>
+                <p class="text-[11px] text-slate-500">ជ្រើសរើសទម្រង់ចម្លើយ រួចចុច Copy ផ្ញើទៅកាន់ភ្ញៀវភ្លាមៗ</p>
+              </div>
+              <span id="activeToneBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                រួសរាយ ទន់ភ្លន់
+              </span>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyResponseBox" class="py-12 px-4 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3 text-lg">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-800">ត្រៀមរួចរាល់សម្រាប់ឆ្លើយតបភ្ញៀវ</p>
+              <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                ចុចលើសំណួរគំរូណាមួយនៅខាងឆ្វេង រួចចុច <strong class="text-indigo-600">"បង្កើតចម្លើយឆ្លើយតប"</strong> ដើម្បីមើលចម្លើយ ២ ជម្រើស។
+              </p>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingResponseBox" class="hidden py-14 text-center">
+              <div class="w-9 h-9 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
+              <p class="text-xs sm:text-sm font-semibold text-indigo-700">កំពុងវិភាគព័ត៌មានហាង និងរៀបចំចម្លើយ...</p>
+            </div>
+
+            <!-- Two Response Cards -->
+            <div id="twoResponsesBox" class="hidden space-y-4 animate-fade-up">
+              <!-- Card 1: ជម្រើសទី ១៖ ខ្លី រហ័ស -->
+              <div class="rounded-xl border border-indigo-200/80 bg-indigo-50/35 p-4">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-100/90 px-2.5 py-1 rounded-lg">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>ជម្រើសទី ១៖ ខ្លី រហ័ស</span>
+                  </span>
+                  <button id="copyBtn1" onclick="copyCardText('cardText1', 'copyBtn1')"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-indigo-600 text-slate-700 hover:text-white border border-slate-200 hover:border-indigo-600 px-3 py-1.5 rounded-lg shadow-2xs transition">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy ចម្លើយ</span>
+                  </button>
+                </div>
+                <p id="cardText1" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-white p-3.5 rounded-xl border border-slate-100"></p>
+              </div>
+
+              <!-- Card 2: ជម្រើសទី ២៖ លម្អិត និងជំរុញការទិញ -->
+              <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/35 p-4">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100/90 px-2.5 py-1 rounded-lg">
+                    <i class="fa-solid fa-handshake"></i>
+                    <span>ជម្រើសទី ២៖ លម្អិត និងជំរុញការទិញ</span>
+                  </span>
+                  <button id="copyBtn2" onclick="copyCardText('cardText2', 'copyBtn2')"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 hover:border-emerald-600 px-3 py-1.5 rounded-lg shadow-2xs transition">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy ចម្លើយ</span>
+                  </button>
+                </div>
+                <p id="cardText2" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-white p-3.5 rounded-xl border border-slate-100"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible / Tabbed Recent History Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div class="px-5 py-3.5 flex items-center justify-between bg-slate-50/60 border-b border-slate-100">
+              <button onclick="toggleHistoryCollapse()" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+                <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                <span>ប្រវត្តិឆ្លើយតបថ្មីៗ (History)</span>
+                <span id="historyCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0</span>
+                <i id="historyChevron" class="fa-solid fa-chevron-up text-xs text-slate-400 ml-1 transition-transform"></i>
+              </button>
+              <button onclick="clearReplyHistory()" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition">
+                សម្អាត
+              </button>
+            </div>
+
+            <div id="historyBody" class="p-4 max-h-64 overflow-y-auto space-y-2.5">
+              <p class="text-xs text-slate-400 italic text-center py-3">មិនទាន់មានប្រវត្តិឆ្លើយតបនៅឡើយទេ។</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PRICING ==================== -->
+    <section id="view-pricing" class="hidden animate-fade-up space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="inline-block text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">
+          កញ្ចប់សេវាកម្ម និង Credits
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">ជ្រើសរើសកញ្ចប់សម្រាប់ពង្រីកការលក់របស់អ្នក</h2>
+        <p class="text-xs sm:text-sm text-slate-500">
+          ចាប់ផ្តើមដោយឥតគិតថ្លៃជាមួយ 20 Credits ឬដំឡើងទៅ Starter / Pro ដើម្បីឆ្លើយតបភ្ញៀវបានកាន់តែច្រើន។
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Free Trial -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-bold text-slate-900">Free Trial</h3>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">សាកល្បង</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">ស័ក្តិសមសម្រាប់សាកល្បងប្រើប្រាស់ដំបូង។</p>
+            <div class="mb-5">
+              <span class="text-3xl font-extrabold text-slate-900">$0</span>
+              <span class="text-xs text-slate-500">/ ចាប់ផ្តើម</span>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> <strong>20 Credits</strong> ឥតគិតថ្លៃ</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> គំរូហាងសម្លៀកបំពាក់ & អាហារ</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> ចម្លើយ ២ ជម្រើស (ខ្លី & លម្អិត)</li>
+            </ul>
+          </div>
+          <button onclick="switchView('workspace')" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition">
+            ទៅកាន់ Workspace
+          </button>
+        </div>
+
+        <!-- Starter ($7/mo - 300 Credits) -->
+        <div class="bg-white rounded-2xl border-2 border-indigo-600 p-6 shadow-md relative flex flex-col justify-between">
+          <div class="absolute -top-3 right-5 bg-indigo-600 text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            ពេញនិយម
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-indigo-700 mb-1">Starter</h3>
+            <p class="text-xs text-slate-500 mb-4">សម្រាប់ហាងលក់អនឡាញដែលមានភ្ញៀវសួររាល់ថ្ងៃ។</p>
+            <div class="mb-5">
+              <span class="text-3xl font-extrabold text-slate-900">$7</span>
+              <span class="text-xs text-slate-500">/ ខែ</span>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> <strong>300 Credits</strong> / ខែ</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> រក្សាទុកព័ត៌មានហាងផ្ទាល់ខ្លួន</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> ឆ្លើយតបភ្ញៀវតថ្លៃ & បិទការលក់</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> ទូទាត់ងាយស្រួលតាម KHQR</li>
+            </ul>
+          </div>
+          <button onclick="openKhqrModal('Starter', 7, 300)" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-2xs transition">
+            ជ្រើសរើស Starter ($7/ខែ)
+          </button>
+        </div>
+
+        <!-- Pro ($19/mo - Unlimited Credits) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-bold text-slate-900">Pro</h3>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Unlimited</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">សម្រាប់អាជីវកម្មដែលប្រើប្រាស់ច្រើនមិនកំណត់។</p>
+            <div class="mb-5">
+              <span class="text-3xl font-extrabold text-slate-900">$19</span>
+              <span class="text-xs text-slate-500">/ ខែ</span>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> <strong>Unlimited Credits</strong> (មិនកំណត់)</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> គាំទ្រ Gemini API Key ផ្ទាល់ខ្លួន</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> ប្រវត្តិឆ្លើយតបមិនកំណត់</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> អាទិភាពអនុម័ត KHQR រហ័ស</li>
+            </ul>
+          </div>
+          <button onclick="openKhqrModal('Pro', 19, 'Unlimited')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-2xs transition">
+            ជ្រើសរើស Pro ($19/ខែ)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADMIN PANEL ==================== -->
+    <section id="view-admin" class="hidden animate-fade-up space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
+            <i class="fa-solid fa-shield-halved"></i> Admin Mode
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ផ្ទាំងគ្រប់គ្រងប្រព័ន្ធ (Admin Panel)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ពិនិត្យសំណើទូទាត់ KHQR អនុម័ត Credits និងគ្រប់គ្រងគណនីអ្នកប្រើប្រាស់។</p>
+        </div>
+        <button onclick="switchView('workspace')" class="self-start px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+          <i class="fa-solid fa-arrow-left mr-1"></i> ត្រឡប់ទៅ Workspace
+        </button>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">អ្នកប្រើប្រាស់សរុប (Total Users)</p>
+          <p id="kpiTotalUsers" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">អតិថិជនបង់ប្រាក់ (Paid Users)</p>
+          <p id="kpiPaidUsers" class="text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Credits បានប្រើសរុប</p>
+          <p id="kpiCreditsUsed" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">សំណើ KHQR រង់ចាំ (Pending)</p>
+          <p id="kpiPendingPayments" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Pending KHQR Payment Requests -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+        <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3.5 flex items-center gap-2">
+          <i class="fa-solid fa-qrcode text-indigo-600"></i>
+          <span>សំណើទូទាត់ប្រាក់ KHQR រង់ចាំការអនុម័ត</span>
+        </h3>
+        <div id="pendingPaymentsList" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Users Management Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-users-gear text-slate-600"></i>
+            <span>បញ្ជីគណនីអ្នកប្រើប្រាស់ (Users)</span>
+          </h3>
+          <div class="relative w-full sm:w-72">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="adminUserSearch" oninput="renderAdminDashboard()" type="text" placeholder="ស្វែងរកតាមឈ្មោះ ឬ Email..."
+              class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500">
+                <th class="py-2.5 px-3 rounded-tl-lg">អ្នកប្រើប្រាស់</th>
+                <th class="py-2.5 px-3">កញ្ចប់</th>
+                <th class="py-2.5 px-3">Credits នៅសល់</th>
+                <th class="py-2.5 px-3 text-right rounded-tr-lg">សកម្មភាពរហ័ស</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersRows" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Auth Modal (Login / Register + Quick Demo Switch) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="authModalHeading" class="text-lg font-bold text-slate-900">ចូលប្រើគណនី SaleAI KH Pro</h3>
+        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Quick Demo Accounts -->
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 mb-4">
+        <p class="text-[11px] font-bold text-indigo-800 mb-2">ចូលសាកល្បងរហ័ស៖</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="loginByEmail('demo@shop.kh')" class="py-2 px-2.5 rounded-lg bg-white hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-xs font-semibold transition">
+            <i class="fa-solid fa-user mr-1"></i> គណនី Demo
+          </button>
+          <button type="button" onclick="loginByEmail('admin@saleai.kh')" class="py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            <i class="fa-solid fa-shield-halved mr-1"></i> គណនី Admin
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="submitAuthForm(event)" class="space-y-3">
+        <div id="regNameGroup" class="hidden">
+          <label for="authNameField" class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះរបស់អ្នក / ឈ្មោះហាង</label>
+          <input id="authNameField" type="text" placeholder="ឧទាហរណ៍៖ វណ្ណា ហាងកាហ្វេ"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label for="authEmailField" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <input id="authEmailField" type="email" required placeholder="you@example.com"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label for="authPasswordField" class="block text-xs font-semibold text-slate-700 mb-1">ពាក្យសម្ងាត់</label>
+          <input id="authPasswordField" type="password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <button id="authSubmitButton" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-2xs transition">
+          ចូលប្រើប្រាស់
+        </button>
+      </form>
+
+      <div class="mt-4 text-center text-xs text-slate-500">
+        <span id="authTogglePrompt">មិនទាន់មានគណនី?</span>
+        <button type="button" onclick="toggleAuthFormMode()" id="authToggleLink" class="text-indigo-600 font-bold hover:underline ml-1">
+          ចុះឈ្មោះថ្មី (+20 Credits)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHQR Payment Proof Modal -->
+  <div id="khqrModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">ទូទាត់ប្រាក់តាម KHQR</h3>
+        <button onclick="closeModal('khqrModal')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center mb-4">
+        <span class="inline-block bg-rose-600 text-white text-[11px] font-bold px-3.5 py-0.5 rounded-full mb-2">
+          KHQR PAYMENT
+        </span>
+        <p class="text-xs font-bold text-slate-700">SALEAI KH PRO</p>
+        <p class="text-2xl font-extrabold text-indigo-700 my-1">$<span id="khqrAmountText">7.00</span></p>
+        <p class="text-xs text-slate-500 mb-3">
+          កញ្ចប់៖ <strong id="khqrPlanText" class="text-slate-800">Starter</strong> (<span id="khqrCreditsText">300 Credits</span>)
+        </p>
+
+        <!-- Clean SVG QR Code -->
+        <svg viewBox="0 0 120 120" class="w-36 h-36 mx-auto bg-white border border-slate-200 p-1.5 rounded-xl">
+          <rect width="120" height="120" fill="#ffffff" />
+          <rect x="10" y="10" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="5" />
+          <rect x="18" y="18" width="12" height="12" fill="#0f172a" />
+          <rect x="82" y="10" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="5" />
+          <rect x="90" y="18" width="12" height="12" fill="#0f172a" />
+          <rect x="10" y="82" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="5" />
+          <rect x="18" y="90" width="12" height="12" fill="#0f172a" />
+          <rect x="48" y="12" width="8" height="8" fill="#0f172a" />
+          <rect x="62" y="16" width="10" height="6" fill="#0f172a" />
+          <rect x="48" y="26" width="14" height="6" fill="#0f172a" />
+          <rect x="12" y="48" width="10" height="8" fill="#0f172a" />
+          <rect x="26" y="52" width="12" height="6" fill="#0f172a" />
+          <rect x="14" y="64" width="16" height="6" fill="#0f172a" />
+          <rect x="82" y="48" width="12" height="8" fill="#0f172a" />
+          <rect x="98" y="52" width="10" height="12" fill="#0f172a" />
+          <rect x="84" y="66" width="12" height="6" fill="#0f172a" />
+          <rect x="48" y="84" width="10" height="12" fill="#0f172a" />
+          <rect x="64" y="88" width="10" height="8" fill="#0f172a" />
+          <rect x="82" y="84" width="14" height="8" fill="#0f172a" />
+          <rect x="92" y="98" width="16" height="10" fill="#0f172a" />
+          <circle cx="60" cy="60" r="12" fill="#e11d48" />
+          <text x="60" y="62.5" font-size="6.5" font-weight="bold" fill="#ffffff" text-anchor="middle">KHQR</text>
+        </svg>
+      </div>
+
+      <div class="mb-4">
+        <label for="khqrRefInput" class="block text-xs font-semibold text-slate-700 mb-1">កំណត់សម្គាល់ / លេខប្រតិបត្តិការ (ស្រេចចិត្ត)</label>
+        <input id="khqrRefInput" type="text" placeholder="ឧទាហរណ៍៖ បានផ្ទេរតាម ABA រួចរាល់"
+          class="w-full px-3.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none" />
+      </div>
+
+      <button onclick="submitKhqrPayment()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-2xs transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>ផ្ញើភស្តុតាងបង់ប្រាក់ (រង់ចាំ Admin អនុម័ត)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Out of Credits Modal -->
+  <div id="noCreditsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100 animate-fade-up">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-coins"></i>
+      </div>
+      <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Credits របស់អ្នកបានអស់ហើយ</h3>
+      <p class="text-xs sm:text-sm text-slate-500 mb-5">
+        សូមដំឡើងទៅកញ្ចប់ Starter ឬ Pro ដើម្បីបន្តបង្កើតចម្លើយឆ្លើយតបភ្ញៀវដោយគ្មានការរំខាន។
+      </p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('noCreditsModal')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+          បិទ
+        </button>
+        <button onclick="closeModal('noCreditsModal'); switchView('pricing');" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-2xs">
+          ដំឡើងកញ្ចប់
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- Preset Business Templates ----------
+    const BUSINESS_TEMPLATES = {
+      clothing: {
+        shopName: 'UrbanFit Cambodia',
+        knowledge: [
+          '• អាវយឺត Oversize កប្បាស ១០០% — $12 (ពណ៌៖ ស, ខ្មៅ, ប្រផេះ, ត្នោត | ទំហំ៖ M, L, XL) សាច់ក្រណាត់ត្រជាក់ មិនងាយយ้วย',
+          '• ខោជើងវែង Cargo Pants — $18 (ពណ៌៖ ខ្មៅ, ខៀវចាស់, ត្នោត | ទំហំ៖ 28 - 34)',
+          '• ឈុតកប្បាស Cotton Set — $15 (Free Size 42kg - 65kg)',
+          '• ប្រូម៉ូសិន៖ ទិញ ២ មុខឡើងទៅ ហ្វ្រីសេវាដឹកជញ្ជូន',
+          '• ការដឹកជញ្ជូន & ប្តូរទំហំ៖ ភ្នំពេញ $1.50 (ក្នុងថ្ងៃ) | ខេត្ត $2.50 (១-២ ថ្ងៃ)។ ប្តូរ Size បានក្នុង ៣ ថ្ងៃ ប្រសិនបើពាក់មិនត្រូវ។'
+        ].join('\n')
+      },
+      fnb: {
+        shopName: 'Aroma Brew & Bites',
+        knowledge: [
+          '• Iced Latte — $2.25 (អាចជ្រើសរើសកម្រិតផ្អែម៖ 0%, 25%, 50%, 100%)',
+          '• Matcha Latte — $2.50 (ម្សៅ Matcha ជប៉ុនសុទ្ធ ក្លិនឈ្ងុយ)',
+          '• Crispy Chicken Burger — $3.50 (ធ្វើថ្មីៗក្តៅៗ ជាមួយដំឡូងបារាំងបំពង)',
+          '• ឈុតថ្ងៃត្រង់ Lunch Combo — $4.99 (Burger + Iced Latte ឬ Matcha)',
+          '• ការដឹកជញ្ជូន៖ ដឹករហ័ស ២៥-៣៥ នាទីក្នុងភ្នំពេញ ($1.00) ឬហ្វ្រីដឹកសម្រាប់ការកុម្ម៉ង់ចាប់ពី $8 ឡើងទៅ។'
+        ].join('\n')
+      }
+    };
+
+    // ---------- Default Users ----------
+    const SEED_USERS = [
+      {
+        id: 'user_demo',
+        name: 'សុខា (ហាងសម្លៀកបំពាក់)',
+        email: 'demo@shop.kh',
+        role: 'user',
+        plan: 'Free',
+        credits: 20,
+        creditsUsed: 0
+      },
+      {
+        id: 'user_admin',
+        name: 'អ្នកគ្រប់គ្រងប្រព័ន្ធ (Admin)',
+        email: 'admin@saleai.kh',
+        role: 'admin',
+        plan: 'Pro',
+        credits: 999,
+        creditsUsed: 8
+      },
+      {
+        id: 'user_aroma',
+        name: 'Aroma Brew & Bites',
+        email: 'aroma@cafe.kh',
+        role: 'user',
+        plan: 'Starter',
+        credits: 285,
+        creditsUsed: 15
+      }
+    ];
+
+    // ---------- App State ----------
+    const appState = {
+      users: [],
+      currentUserEmail: 'demo@shop.kh',
+      view: 'workspace',
+      tone: 'friendly',
+      isRegister: false,
+      historyCollapsed: false,
+      pendingKhqrSelection: null,
+      payments: [],
+      history: [],
+      apiKey: ''
+    };
+
+    // ---------- Initialization & Persistence ----------
+    function initSaleAI() {
+      const storedUsers = localStorage.getItem('saleai_pro_users');
+      appState.users = storedUsers ? JSON.parse(storedUsers) : JSON.parse(JSON.stringify(SEED_USERS));
+
+      const storedCurrentEmail = localStorage.getItem('saleai_pro_current_email');
+      if (storedCurrentEmail && appState.users.some(u => u.email === storedCurrentEmail)) {
+        appState.currentUserEmail = storedCurrentEmail;
+      }
+
+      appState.payments = JSON.parse(localStorage.getItem('saleai_pro_payments') || '[]');
+      appState.history = JSON.parse(localStorage.getItem('saleai_pro_history') || '[]');
+      appState.apiKey = localStorage.getItem('saleai_pro_gemini_key') || '';
+      document.getElementById('geminiApiKeyField').value = appState.apiKey;
+
+      loadUserShopKnowledge();
+      refreshHeaderAndViews();
+      renderHistoryList();
+    }
+
+    function persistState() {
+      localStorage.setItem('saleai_pro_users', JSON.stringify(appState.users));
+      localStorage.setItem('saleai_pro_current_email', appState.currentUserEmail);
+      localStorage.setItem('saleai_pro_payments', JSON.stringify(appState.payments));
+      localStorage.setItem('saleai_pro_history', JSON.stringify(appState.history));
+    }
+
+    function getActiveUser() {
+      return appState.users.find(u => u.email === appState.currentUserEmail) || appState.users[0];
+    }
+
+    function isUnlimitedUser(user) {
+      return user.plan === 'Pro' || user.role === 'admin';
+    }
+
+    // ---------- View & Header Rendering ----------
+    function refreshHeaderAndViews() {
+      const user = getActiveUser();
+      if (!user) return;
+
+      const unlimited = isUnlimitedUser(user);
+      document.getElementById('headerCreditsBadge').textContent = unlimited ? 'Unlimited' : user.credits;
+      document.getElementById('generateBtnLabel').textContent = unlimited
+        ? 'បង្កើតចម្លើយឆ្លើយតប (Pro / Unlimited)'
+        : 'បង្កើតចម្លើយឆ្លើយតប (-1 Credit)';
+
+      document.getElementById('headerUserName').textContent = user.name;
+      document.getElementById('userAvatarLetter').textContent = user.name.trim().charAt(0).toUpperCase() || 'U';
+      document.getElementById('dropdownUserName').textContent = user.name;
+      document.getElementById('dropdownUserEmail').textContent = user.email;
+      document.getElementById('dropdownPlanBadge').textContent = user.plan;
+      document.getElementById('dropdownCreditsText').textContent = unlimited ? 'Unlimited Credits' : `${user.credits} Credits`;
+
+      // Show Admin tab if user is admin
+      const isAdmin = user.role === 'admin';
+      document.getElementById('tabBtn-admin').classList.toggle('hidden', !isAdmin);
+      document.getElementById('mTabBtn-admin').classList.toggle('hidden', !isAdmin);
+
+      // API status pill
+      const apiPill = document.getElementById('apiStatusPill');
+      if (appState.apiKey) {
+        apiPill.textContent = 'Gemini API សកម្ម';
+        apiPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+      } else {
+        apiPill.textContent = 'ម៉ាស៊ីន AI ក្នុងកម្មវិធី';
+        apiPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      if (appState.view === 'admin' && isAdmin) {
+        renderAdminDashboard();
+      }
+    }
+
+    function switchView(targetView) {
+      const user = getActiveUser();
+      if (targetView === 'admin' && user.role !== 'admin') {
+        showToast('សូមប្តូរទៅគណនី Admin ជាមុនសិន!', 'warning');
+        return;
+      }
+
+      appState.view = targetView;
+      ['workspace', 'pricing', 'admin'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tabBtn-${v}`);
+        const mBtn = document.getElementById(`mTabBtn-${v}`);
+
+        sec.classList.toggle('hidden', v !== targetView);
+
+        if (btn) {
+          btn.className = v === targetView
+            ? 'px-4 py-1.5 rounded-lg text-xs lg:text-sm font-semibold bg-white text-indigo-600 shadow-sm transition'
+            : `px-4 py-1.5 rounded-lg text-xs lg:text-sm font-medium ${v === 'admin' ? 'text-emerald-700 hover:bg-emerald-50/70' : 'text-slate-600 hover:text-slate-900'} transition`;
+        }
+
+        if (mBtn) {
+          mBtn.className = v === targetView
+            ? 'flex-1 py-1.5 rounded-lg font-bold text-indigo-600 bg-white shadow-2xs flex items-center justify-center gap-1.5'
+            : `flex-1 py-1.5 rounded-lg font-medium ${v === 'admin' ? 'text-emerald-700' : 'text-slate-600'} flex items-center justify-center gap-1.5`;
+        }
+      });
+
+      if (targetView === 'admin') {
+        renderAdminDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- Shop Knowledge, Templates & Tone ----------
+    function applyPresetTemplate(key) {
+      const tpl = BUSINESS_TEMPLATES[key];
+      if (!tpl) return;
+      document.getElementById('shopNameInput').value = tpl.shopName;
+      document.getElementById('shopKnowledgeInput').value = tpl.knowledge;
+      saveShopKnowledge(true);
+      showToast(`បានផ្ទុក "${tpl.shopName}" រួចរាល់!`, 'success');
+    }
+
+    function loadUserShopKnowledge() {
+      const user = getActiveUser();
+      const saved = localStorage.getItem(`saleai_pro_shop_${user.email}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        document.getElementById('shopNameInput').value = parsed.shopName || '';
+        document.getElementById('shopKnowledgeInput').value = parsed.knowledge || '';
+      } else {
+        document.getElementById('shopNameInput').value = BUSINESS_TEMPLATES.clothing.shopName;
+        document.getElementById('shopKnowledgeInput').value = BUSINESS_TEMPLATES.clothing.knowledge;
+      }
+    }
+
+    function saveShopKnowledge(silent = false) {
+      const user = getActiveUser();
+      const payload = {
+        shopName: document.getElementById('shopNameInput').value.trim(),
+        knowledge: document.getElementById('shopKnowledgeInput').value.trim()
+      };
+      localStorage.setItem(`saleai_pro_shop_${user.email}`, JSON.stringify(payload));
+      if (!silent) {
+        showToast('បានរក្សាទុកព័ត៌មានហាងក្នុងគណនីរបស់អ្នក!', 'success');
+      }
+    }
+
+    function handleApiKeyInput() {
+      appState.apiKey = document.getElementById('geminiApiKeyField').value.trim();
+      localStorage.setItem('saleai_pro_gemini_key', appState.apiKey);
+      refreshHeaderAndViews();
+    }
+
+    function selectTone(tone) {
+      appState.tone = tone;
+      const friendlyBtn = document.getElementById('toneBtn-friendly');
+      const closeBtn = document.getElementById('toneBtn-close');
+      const badge = document.getElementById('activeToneBadge');
+
+      if (tone === 'friendly') {
+        friendlyBtn.className = 'px-3 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        closeBtn.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+        badge.textContent = 'រួសរាយ ទន់ភ្លន់';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100';
+      } else {
+        closeBtn.className = 'px-3 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        friendlyBtn.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+        badge.textContent = 'ជំរុញបិទការលក់ (Close Sale)';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      }
+    }
+
+    function setInquiry(sampleText) {
+      document.getElementById('customerInquiryInput').value = sampleText;
+    }
+
+    // ---------- AI Reply Generation (Live Gemini API or Built-in Engine) ----------
+    async function handleGenerateReplies() {
+      const user = getActiveUser();
+      const unlimited = isUnlimitedUser(user);
+
+      if (!unlimited && user.credits <= 0) {
+        openModal('noCreditsModal');
+        return;
+      }
+
+      const inquiry = document.getElementById('customerInquiryInput').value.trim();
+      if (!inquiry) {
+        showToast('សូមបញ្ចូលសំណួររបស់ភ្ញៀវជាមុនសិន!', 'warning');
+        document.getElementById('customerInquiryInput').focus();
+        return;
+      }
+
+      const shopName = document.getElementById('shopNameInput').value.trim() || 'ហាងរបស់យើង';
+      const knowledge = document.getElementById('shopKnowledgeInput').value.trim();
+
+      saveShopKnowledge(true);
+
+      // Show Loading State
+      document.getElementById('emptyResponseBox').classList.add('hidden');
+      document.getElementById('twoResponsesBox').classList.add('hidden');
+      document.getElementById('loadingResponseBox').classList.remove('hidden');
+
+      const genBtn = document.getElementById('generateReplyBtn');
+      genBtn.disabled = true;
+      genBtn.classList.add('opacity-70');
+
+      try {
+        let resultPair;
+        if (appState.apiKey) {
+          resultPair = await callGeminiDirect(appState.apiKey, shopName, knowledge, inquiry, appState.tone);
+        } else {
+          await new Promise(resolve => setTimeout(resolve, 650));
+          resultPair = composeKhmerSalesReplies(shopName, knowledge, inquiry, appState.tone);
+        }
+
+        // Deduct 1 Credit for non-unlimited accounts
+        if (!unlimited) {
+          user.credits = Math.max(0, user.credits - 1);
+        }
+        user.creditsUsed = (user.creditsUsed || 0) + 1;
+
+        // Save to History
+        appState.history.unshift({
+          id: 'hist_' + Date.now(),
+          shopName,
+          inquiry,
+          tone: appState.tone,
+          shortReply: resultPair.shortReply,
+          detailedReply: resultPair.detailedReply,
+          timestamp: new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' })
+        });
+        if (appState.history.length > 20) appState.history.pop();
+
+        persistState();
+        refreshHeaderAndViews();
+        renderHistoryList();
+
+        // Display Two Response Cards
+        document.getElementById('cardText1').textContent = resultPair.shortReply;
+        document.getElementById('cardText2').textContent = resultPair.detailedReply;
+        document.getElementById('loadingResponseBox').classList.add('hidden');
+        document.getElementById('twoResponsesBox').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loadingResponseBox').classList.add('hidden');
+        document.getElementById('emptyResponseBox').classList.remove('hidden');
+        showToast(err.message || 'មានបញ្ហាក្នុងការបង្កើតចម្លើយ', 'error');
+      } finally {
+        genBtn.disabled = false;
+        genBtn.classList.remove('opacity-70');
+      }
+    }
+
+    async function callGeminiDirect(apiKey, shopName, knowledge, inquiry, tone) {
+      const toneInstruction = tone === 'close'
+        ? 'ប្រើសម្លេងជំរុញបិទការលក់ (Close Sale) យ៉ាងទាក់ទាញ មានការណែនាំច្បាស់លាស់ និងសួរដើម្បីបញ្ជាក់ការកុម្ម៉ង់។'
+        : 'ប្រើសម្លេងរួសរាយ ទន់ភ្លន់ យកចិត្តទុកដាក់ និងងាយយល់។';
+
+      const prompt = `អ្នកជាជំនួយការលក់ និងសេវាកម្មអតិថិជនសម្រាប់អាជីវកម្មនៅកម្ពុជា។
+ឈ្មោះហាង៖ ${shopName}
+ព័ត៌មានហាង៖
+${knowledge}
+
+សំណួរភ្ញៀវ៖ "${inquiry}"
+${toneInstruction}
+
+សូមឆ្លើយតបជាភាសាខ្មែរធម្មជាតិ ហើយត្រឡប់មកវិញជា JSON ដែលមាន key តែពីរគឺ "shortReply" (ខ្លី រហ័ស) និង "detailedReply" (លម្អិត និងជំរុញការទិញ)។`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error('មិនអាចភ្ជាប់ Gemini API បានទេ សូមពិនិត្យ API Key របស់អ្នក។');
+      }
+
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsed = JSON.parse(raw);
+      return {
+        shortReply: parsed.shortReply || 'សូមអភ័យទោស មិនមានចម្លើយ។',
+        detailedReply: parsed.detailedReply || 'សូមអភ័យទោស មិនមានចម្លើយលម្អិត។'
+      };
+    }
+
+    function composeKhmerSalesReplies(shopName, knowledge, inquiry, tone) {
+      const q = inquiry.toLowerCase();
+      const closingLine = tone === 'close'
+        ? 'តើឱ្យប្អូនរៀបចំកុម្ម៉ង់ជូនបងឥឡូវនេះ ផ្ញើទៅទីតាំងណា និងលេខទូរសព្ទប៉ុន្មានដែរបង?'
+        : 'តើបងចាប់អារម្មណ៍មុខណា ឬចង់សួរព័ត៌មានបន្ថែមត្រង់ចំណុចណាដែរបង? 😊';
+
+      const lines = knowledge.split('\n').map(s => s.trim()).filter(Boolean);
+      const summaryItems = lines.slice(0, 3).join('\n');
+
+      // 1. Price objection ("ថ្លៃពេក" / "ចុះតម្លៃ" / "គិតសិន")
+      if (q.includes('ថ្លៃ') || q.includes('ចុះ') || q.includes('គិត')) {
+        return {
+          shortReply: `ជម្រាបសួរបង! 🙏 តម្លៃនៅ ${shopName} គឺសមស្របតាមគុណភាពផលិតផល និងការធានាជូនបង។ បើបងកុម្ម៉ង់ ២ មុខឡើងទៅ ហាងមានការលើកទឹកចិត្តពិសេសជូនភ្លាម! ${closingLine}`,
+          detailedReply: `អរគុណបងដែលបានចាប់អារម្មណ៍ផលិតផលរបស់ ${shopName} 🌷\nប្អូនយល់ពីការពិចារណារបស់បង! ហាងយើងផ្តោតលើគុណភាពពិត ប្រើប្រាស់បានយូរ និងសេវាកម្មត្រឹមត្រូវ ដើម្បីឱ្យបងទទួលបានភាពពេញចិត្តខ្ពស់បំផុត។\n\n${summaryItems ? '📌 ព័ត៌មានហាង៖\n' + summaryItems + '\n\n' : ''}${closingLine}`
+        };
+      }
+
+      // 2. Clothing / Size / Color inquiry
+      if (q.includes('size') || q.includes('ពណ៌') || q.includes('អាវ') || q.includes('ខោ') || q.includes('កម្ពស់') || q.includes('ទម្ងន់')) {
+        return {
+          shortReply: `សួស្តីបង! 😊 នៅ ${shopName} យើងមានគ្រប់ Size និងគ្រប់ពណ៌តាមម៉ូតជូនបងជ្រើសរើស។ ក្រណាត់ទន់ ត្រជាក់ មិនក្តៅ និងស្លៀក/ពាក់ស្រួលខ្លាំងណាស់! ${closingLine}`,
+          detailedReply: `ជម្រាបសួរបង! 👕 សូមស្វាគមន៍មកកាន់ ${shopName} ។\nសម្រាប់ទំហំ (Size) និងពណ៌ដែលបងសួរ ហាងយើងមានរៀបចំជូនតាមស្តុកស្រាប់ និងមានការធានាប្តូរ Size ជូនប្រសិនបើពាក់មិនត្រូវ។\n\n${summaryItems ? '🛍️ ព័ត៌មានផលិតផល & ដឹកជញ្ជូន៖\n' + summaryItems + '\n\n' : ''}${closingLine}`
+        };
+      }
+
+      // 3. Food / Drink / Delivery inquiry
+      if (q.includes('ញ៉ាំ') || q.includes('ថ្ងៃត្រង់') || q.includes('combo') || q.includes('ដឹក') || q.includes('នាទី') || q.includes('latte') || q.includes('burger')) {
+        return {
+          shortReply: `សួស្តីបង! ☕🍔 នៅ ${shopName} មានអាហារ និងភេសជ្ជៈធ្វើថ្មីៗរួចរាល់ ព្រមទាំងដឹកជញ្ជូនរហ័សទាន់ចិត្ត! ${closingLine}`,
+          detailedReply: `ជម្រាបសួរបង! 😊 អរគុណដែលបានទាក់ទងមកកាន់ ${shopName} ។\nប្អូនសូមចែករំលែកម៉ឺនុយ និងព័ត៌មានដឹកជញ្ជូនសម្រាប់បង៖\n\n${summaryItems || 'ម៉ឺនុយពិសេសប្រចាំថ្ងៃ និងសេវាដឹកជញ្ជូនរហ័ស'}\n\n${closingLine}`
+        };
+      }
+
+      // 4. Default business reply
+      return {
+        shortReply: `សួស្តីបង! 😊 អរគុណដែលបានទាក់ទងមកកាន់ ${shopName} ។ ហាងយើងមានស្តុករួចរាល់ និងផ្តល់សេវាកម្មឆ្លើយតបរហ័សជូនបង។ ${closingLine}`,
+        detailedReply: `ជម្រាបសួរបង! 🌟 សូមស្វាគមន៍មកកាន់ ${shopName} ។\nខាងក្រោមនេះជាព័ត៌មានសង្ខេបរបស់ហាងយើង៖\n\n${summaryItems || 'ផលិតផលគុណភាពល្អ និងសេវាដឹកជញ្ជូនទូទាំងប្រទេស'}\n\n${closingLine}`
+      };
+    }
+
+    function copyCardText(elementId, buttonId) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById(buttonId);
+        const origHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i><span>បានចម្លង!</span>';
+        btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+        showToast('បានចម្លងចម្លើយរួចរាល់!', 'success');
+
+        setTimeout(() => {
+          btn.innerHTML = origHtml;
+          btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+        }, 1600);
+      });
+    }
+
+    // ---------- History Panel ----------
+    function toggleHistoryCollapse() {
+      appState.historyCollapsed = !appState.historyCollapsed;
+      document.getElementById('historyBody').classList.toggle('hidden', appState.historyCollapsed);
+      document.getElementById('historyChevron').style.transform = appState.historyCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function renderHistoryList() {
+      const body = document.getElementById('historyBody');
+      document.getElementById('historyCountBadge').textContent = appState.history.length;
+
+      if (appState.history.length === 0) {
+        body.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-3">មិនទាន់មានប្រវត្តិឆ្លើយតបនៅឡើយទេ។</p>';
+        return;
+      }
+
+      body.innerHTML = appState.history.map(item => `
+        <div onclick="loadFromHistory('${item.id}')" class="p-3 rounded-xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/40 cursor-pointer transition flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">ភ្ញៀវ៖ ${escapeHtml(item.inquiry)}</p>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(item.shortReply)}</p>
+          </div>
+          <span class="text-[10px] text-slate-400 shrink-0">${item.timestamp}</span>
+        </div>
+      `).join('');
+    }
+
+    function loadFromHistory(histId) {
+      const found = appState.history.find(h => h.id === histId);
+      if (!found) return;
+      document.getElementById('customerInquiryInput').value = found.inquiry;
+      document.getElementById('cardText1').textContent = found.shortReply;
+      document.getElementById('cardText2').textContent = found.detailedReply;
+      document.getElementById('emptyResponseBox').classList.add('hidden');
+      document.getElementById('twoResponsesBox').classList.remove('hidden');
+      showToast('បានបង្ហាញចម្លើយពីប្រវត្តិវិញ', 'info');
+    }
+
+    function clearReplyHistory() {
+      appState.history = [];
+      persistState();
+      renderHistoryList();
+      showToast('បានសម្អាតប្រវត្តិឆ្លើយតប', 'info');
+    }
+
+    // ---------- Auth & Account Menu ----------
+    function toggleAccountMenu() {
+      document.getElementById('accountDropdown').classList.toggle('hidden');
+    }
+
+    function closeAccountMenu() {
+      document.getElementById('accountDropdown').classList.add('hidden');
+    }
+
+    function openAuthModal(mode = 'login') {
+      appState.isRegister = mode === 'register';
+      syncAuthModalTexts();
+      openModal('authModal');
+    }
+
+    function toggleAuthFormMode() {
+      appState.isRegister = !appState.isRegister;
+      syncAuthModalTexts();
+    }
+
+    function syncAuthModalTexts() {
+      const regGroup = document.getElementById('regNameGroup');
+      const heading = document.getElementById('authModalHeading');
+      const btn = document.getElementById('authSubmitButton');
+      const prompt = document.getElementById('authTogglePrompt');
+      const link = document.getElementById('authToggleLink');
+
+      if (appState.isRegister) {
+        regGroup.classList.remove('hidden');
+        heading.textContent = 'ចុះឈ្មោះគណនីថ្មី';
+        btn.textContent = 'ចុះឈ្មោះ (+20 Credits ឥតគិតថ្លៃ)';
+        prompt.textContent = 'មានគណនីរួចហើយ?';
+        link.textContent = 'ចូលប្រើប្រាស់';
+      } else {
+        regGroup.classList.add('hidden');
+        heading.textContent = 'ចូលប្រើគណនី SaleAI KH Pro';
+        btn.textContent = 'ចូលប្រើប្រាស់';
+        prompt.textContent = 'មិនទាន់មានគណនី?';
+        link.textContent = 'ចុះឈ្មោះថ្មី (+20 Credits)';
+      }
+    }
+
+    function submitAuthForm(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmailField').value.trim().toLowerCase();
+      const customName = document.getElementById('authNameField').value.trim();
+
+      let user = appState.users.find(u => u.email === email);
+      if (appState.isRegister) {
+        if (user) {
+          showToast('អ៊ីមែលនេះមានរួចហើយ! សូមចូលប្រើប្រាស់។', 'warning');
+          return;
+        }
+        user = {
+          id: 'u_' + Date.now(),
+          name: customName || email.split('@')[0],
+          email,
+          role: email === 'admin@saleai.kh' ? 'admin' : 'user',
+          plan: 'Free',
+          credits: 20,
+          creditsUsed: 0
+        };
+        appState.users.push(user);
+        showToast('ចុះឈ្មោះជោគជ័យ! អ្នកទទួលបាន 20 Credits។', 'success');
+      } else if (!user) {
+        user = {
+          id: 'u_' + Date.now(),
+          name: email.split('@')[0],
+          email,
+          role: email.includes('admin') ? 'admin' : 'user',
+          plan: 'Free',
+          credits: 20,
+          creditsUsed: 0
+        };
+        appState.users.push(user);
+        showToast(`ស្វាគមន៍ ${user.name}!`, 'success');
+      } else {
+        showToast(`បានចូលគណនី ${user.name}`, 'success');
+      }
+
+      appState.currentUserEmail = user.email;
+      persistState();
+      loadUserShopKnowledge();
+      refreshHeaderAndViews();
+      closeModal('authModal');
+      if (user.role === 'admin') {
+        switchView('admin');
+      } else {
+        switchView('workspace');
+      }
+    }
+
+    function loginByEmail(email) {
+      const user = appState.users.find(u => u.email === email);
+      if (!user) return;
+      appState.currentUserEmail = user.email;
+      persistState();
+      loadUserShopKnowledge();
+      refreshHeaderAndViews();
+      closeModal('authModal');
+      if (user.role === 'admin') {
+        switchView('admin');
+        showToast('បានចូលទៅកាន់ Admin Panel!', 'success');
+      } else {
+        switchView('workspace');
+        showToast(`កំពុងប្រើគណនី៖ ${user.name}`, 'info');
+      }
+    }
+
+    function switchToAdminDemo() {
+      loginByEmail('admin@saleai.kh');
+    }
+
+    // ---------- KHQR Payment Request Flow ----------
+    function openKhqrModal(plan, amount, creditsGrant) {
+      appState.pendingKhqrSelection = { plan, amount, creditsGrant };
+      document.getElementById('khqrPlanText').textContent = plan;
+      document.getElementById('khqrAmountText').textContent = Number(amount).toFixed(2);
+      document.getElementById('khqrCreditsText').textContent = creditsGrant === 'Unlimited' ? 'Unlimited Credits' : `+${creditsGrant} Credits`;
+      document.getElementById('khqrRefInput').value = '';
+      openModal('khqrModal');
+    }
+
+    function submitKhqrPayment() {
+      if (!appState.pendingKhqrSelection) return;
+      const user = getActiveUser();
+      const note = document.getElementById('khqrRefInput').value.trim();
+
+      appState.payments.unshift({
+        id: 'pay_' + Date.now(),
+        userEmail: user.email,
+        userName: user.name,
+        plan: appState.pendingKhqrSelection.plan,
+        amount: appState.pendingKhqrSelection.amount,
+        creditsGrant: appState.pendingKhqrSelection.creditsGrant,
+        note: note || 'ទូទាត់តាម KHQR',
+        status: 'pending',
+        createdAt: new Date().toLocaleString('km-KH')
+      });
+
+      persistState();
+      closeModal('khqrModal');
+      refreshHeaderAndViews();
+      showToast('បានផ្ញើសំណើទូទាត់ KHQR! រង់ចាំ Admin អនុម័ត។', 'success');
+    }
+
+    // ---------- Admin Panel Rendering & Actions ----------
+    function renderAdminDashboard() {
+      const searchQuery = (document.getElementById('adminUserSearch')?.value || '').trim().toLowerCase();
+      const pendingList = appState.payments.filter(p => p.status === 'pending');
+
+      // KPIs
+      document.getElementById('kpiTotalUsers').textContent = appState.users.length;
+      document.getElementById('kpiPaidUsers').textContent = appState.users.filter(u => u.plan !== 'Free').length;
+      document.getElementById('kpiCreditsUsed').textContent = appState.users.reduce((acc, u) => acc + (u.creditsUsed || 0), 0);
+      document.getElementById('kpiPendingPayments').textContent = pendingList.length;
+
+      // Pending KHQR Payment Requests
+      const paymentsContainer = document.getElementById('pendingPaymentsList');
+      if (pendingList.length === 0) {
+        paymentsContainer.innerHTML = '<p class="text-xs text-slate-400 italic py-2">មិនមានសំណើទូទាត់ KHQR រង់ចាំការអនុម័តទេ។</p>';
+      } else {
+        paymentsContainer.innerHTML = pendingList.map(req => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-amber-200/80 bg-amber-50/40">
+            <div class="space-y-0.5">
+              <p class="text-xs sm:text-sm font-bold text-slate-900">
+                ${escapeHtml(req.userName)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(req.userEmail)})</span>
+              </p>
+              <p class="text-xs text-slate-600">
+                កញ្ចប់ <strong>${req.plan}</strong> ($${req.amount}) — ${req.creditsGrant === 'Unlimited' ? 'Unlimited Credits' : `+${req.creditsGrant} Credits`}
+                <span class="text-slate-400">• ${escapeHtml(req.note)}</span>
+              </p>
+            </div>
+            <button onclick="approveKhqrPayment('${req.id}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition">
+              <i class="fa-solid fa-check mr-1"></i> អនុម័ត និងបន្ថែម Credits
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Users Table
+      const matchedUsers = appState.users.filter(u =>
+        u.name.toLowerCase().includes(searchQuery) || u.email.toLowerCase().includes(searchQuery)
+      );
+
+      const tbody = document.getElementById('adminUsersRows');
+      tbody.innerHTML = matchedUsers.map(u => {
+        const isPro = isUnlimitedUser(u);
+        const badgeStyle = u.plan === 'Pro'
+          ? 'bg-emerald-100 text-emerald-700'
+          : u.plan === 'Starter'
+            ? 'bg-indigo-100 text-indigo-700'
+            : 'bg-slate-100 text-slate-600';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-900">${escapeHtml(u.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(u.email)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeStyle}">${u.plan}</span>
+            </td>
+            <td class="py-3 px-3 font-bold text-indigo-700">
+              ${isPro ? 'Unlimited' : u.credits}
+            </td>
+            <td class="py-3 px-3 text-right">
+              <div class="inline-flex flex-wrap justify-end gap-1.5">
+                <button onclick="adminAdjustCredits('${u.email}', 100)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-xs font-semibold transition">
+                  +100 Credits
+                </button>
+                <button onclick="adminAdjustCredits('${u.email}', 300)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-xs font-semibold transition">
+                  +300 Credits
+                </button>
+                <button onclick="adminGrantPro('${u.email}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold transition">
+                  Set Pro
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function approveKhqrPayment(paymentId) {
+      const payment = appState.payments.find(p => p.id === paymentId);
+      if (!payment || payment.status === 'approved') return;
+
+      const user = appState.users.find(u => u.email === payment.userEmail);
+      if (user) {
+        if (payment.creditsGrant === 'Unlimited' || payment.plan === 'Pro') {
+          user.plan = 'Pro';
+          user.credits = Math.max(user.credits, 999);
+        } else {
+          user.plan = payment.plan;
+          user.credits = (user.credits || 0) + Number(payment.creditsGrant || 0);
+        }
+      }
+
+      payment.status = 'approved';
+      persistState();
+      refreshHeaderAndViews();
+      showToast(`បានអនុម័តការទូទាត់ KHQR ជូន ${payment.userName}!`, 'success');
+    }
+
+    function adminAdjustCredits(email, amountToAdd) {
+      const user = appState.users.find(u => u.email === email);
+      if (!user) return;
+      user.credits = (user.credits || 0) + amountToAdd;
+      if (user.plan === 'Free') {
+        user.plan = 'Starter';
+      }
+      persistState();
+      refreshHeaderAndViews();
+      showToast(`បានបន្ថែម +${amountToAdd} Credits ជូន ${user.name}`, 'success');
+    }
+
+    function adminGrantPro(email) {
+      const user = appState.users.find(u => u.email === email);
+      if (!user) return;
+      user.plan = 'Pro';
+      user.credits = Math.max(user.credits || 0, 999);
+      persistState();
+      refreshHeaderAndViews();
+      showToast(`បានកំណត់ ${user.name} ទៅជាកញ្ចប់ Pro (Unlimited)`, 'success');
+    }
+
+    // ---------- Modals, Toast & Utilities ----------
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function showToast(message, variant = 'info') {
+      const root = document.getElementById('toastRoot');
+      const el = document.createElement('div');
+      const palette = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const iconMap = {
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation',
+        error: 'fa-circle-xmark',
+        info: 'fa-circle-info'
+      };
+
+      el.className = `${palette[variant] || palette.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto animate-fade-up`;
+      el.innerHTML = `<i class="fa-solid ${iconMap[variant] || iconMap.info}"></i><span>${escapeHtml(message)}</span>`;
+      root.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Close dropdown on outside click
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('accountMenuBtn');
+      const menu = document.getElementById('accountDropdown');
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initSaleAI);
+  </script>
+</body>
+</html>
